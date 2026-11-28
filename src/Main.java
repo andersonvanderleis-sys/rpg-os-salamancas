@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
+
 import java.util.Scanner;
 
 public class Main {
@@ -15,15 +16,18 @@ public class Main {
     private static final String VERMELHO = "\u001B[31m";
     private static final String VERMELHO_FORTE = "\u001B[91m";
     private static final String VERDE = "\u001B[32m";
-    private static final String VERDE_FORTE = "\u001B[92m";
+    private static final String VERDE_FORTE = "\u001B[38;2;255;165;0m";
     private static final String AMARELO = "\u001B[33m";
     private static final String DOURADO = "\u001B[38;2;255;215;0m";
-    private static final String ROXO = "\u001B[35m";
-    private static final String CIANO = "\u001B[36m";
+    private static final String ROXO = "\u001B[38;2;235;90;5m";
+    private static final String CIANO = "\u001B[38;2;255;140;0m";
     private static final String CINZA = "\u001B[90m";
     private static final String NEGRITO = "\u001B[1m";
 
+
+
     public static void main(String[] args) {
+        TelaCapa.mostrarJanela();
         Scanner scanner = new Scanner(System.in);
 
         try {
@@ -37,7 +41,7 @@ public class Main {
             boolean iniciarNovoJogo = true;
 
             System.out.println("\n" + DOURADO + "╔════════════════════════════════ MENU PRINCIPAL ════════════════════════════════╗" + RESET);
-            linhaCaixa(DOURADO, "  " + CIANO + "[1]" + RESET + " 🆕 Novo Jogo", 80);
+            linhaCaixa(DOURADO, "  " + CIANO + "[1]" + RESET + " 🆕 Novo Jogo", 79);
             linhaCaixa(DOURADO, "  " + CIANO + "[2]" + RESET + " 📂 Carregar / Gerenciar Saves", 80);
             System.out.println(DOURADO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
             int modoInicio = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Opção: " + RESET, 1, 2);
@@ -317,7 +321,7 @@ public class Main {
                     : VERMELHO_FORTE + "[☠ RIVAL]   " + RESET;
             String dono = t.getGangueDominante() != null ? t.getGangueDominante().getNome() : "Neutro";
             String linha = String.format("  %s %s%-32s%s | %s", badge, NEGRITO, t.getNome(), RESET, dono);
-            linhaCaixa(CIANO, linha, 82);
+            linhaCaixa(CIANO, linha, dominado ? 82 : 81);
         }
         System.out.println(CIANO + "╚══════════════════════════════════════════════════════════════════════════════════╝" + RESET);
     }
@@ -684,26 +688,31 @@ public class Main {
 
     private static void imprimirBanner() {
         String[] linhas = {
-                "╔══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗",
-                "║   ██████╗ ███████╗    ███████╗ █████╗ ██╗      █████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗ █████╗ ███████╗  ║",
-                "║  ██╔═══██╗██╔════╝    ██╔════╝██╔══██╗██║     ██╔══██╗████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔══██╗██╔════╝  ║",
-                "║  ██║   ██║███████╗    ███████╗███████║██║     ███████║██╔████╔██║███████║██╔██╗ ██║██║     ███████║███████╗  ║",
-                "║  ██║   ██║╚════██║    ╚════██║██╔══██║██║     ██╔══██║██║╚██╔╝██║██╔══██║██║╚██╗██║██║     ██╔══██║╚════██║  ║",
-                "║  ╚██████╔╝███████║    ███████║██║  ██║███████╗██║  ██║██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╗██║  ██║███████║  ║",
-                "║   ╚═════╝ ╚══════╝    ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚═╝  ╚═╝╚══════╝  ║",
-                "║                                      GUERRA DE TERRITÓRIOS: ALBUQUERQUE                                      ║",
-                "╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝"
+                "╔═══════════════════════════════════════════════════════════════════════════════════════════════════════════╗",
+                "║  ██████╗ ███████╗   ███████╗ █████╗ ██╗      █████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗ █████╗ ███████╗ ║",
+                "║ ██╔═══██╗██╔════╝   ██╔════╝██╔══██╗██║     ██╔══██╗████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔══██╗██╔════╝ ║",
+                "║ ██║   ██║███████╗   ███████╗███████║██║     ███████║██╔████╔██║███████║██╔██╗ ██║██║     ███████║███████╗ ║",
+                "║ ██║   ██║╚════██║   ╚════██║██╔══██║██║     ██╔══██║██║╚██╔╝██║██╔══██║██║╚██╗██║██║     ██╔══██║╚════██║ ║",
+                "║ ╚██████╔╝███████║   ███████║██║  ██║███████╗██║  ██║██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╗██║  ██║███████║ ║",
+                "║  ╚═════╝ ╚══════╝   ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚═╝  ╚═╝╚══════╝ ║",
+                "╠═══════════════════════════════════════════════════════════════════════════════════════════════════════════╣",
+                "║          [35 Br]   GUERRA DE TERRITÓRIOS: ALBUQUERQUE   [56 Ba]   •   99.1% DE PUREZA                     ║",
+                "╚═══════════════════════════════════════════════════════════════════════════════════════════════════════════╝"
         };
+
         String[] degrade = {
-                "\u001B[38;2;40;75;175m",
-                "\u001B[38;2;45;70;170m",
-                "\u001B[38;2;52;62;162m",
-                "\u001B[38;2;60;52;152m",
-                "\u001B[38;2;68;42;142m",
-                "\u001B[38;2;72;32;130m",
-                "\u001B[38;2;75;25;118m",
-                "\u001B[38;2;115;85;185m",
-                "\u001B[38;2;75;25;118m"
+                "\u001B[38;2;205;55;10m",    // 1. Terracota profundo (topo)
+                "\u001B[38;2;220;70;10m",    // 2. Laranja queimado escuro
+                "\u001B[38;2;235;90;5m",     // 3. Laranja queimado
+                "\u001B[38;2;250;115;0m",    // 4. Laranja deserto
+                "\u001B[38;2;255;140;0m",    // 5. Laranja vibrante
+                "\u001B[38;2;255;165;10m",   // 6. Âmbar alaranjado
+                "\u001B[38;2;255;190;20m",   // 7. Âmbar dourado
+                "\u001B[38;2;255;210;30m",   // 8. Dourado brilhante
+                "\u001B[38;2;255;225;45m",   // 9. Amarelo solar
+                "\u001B[38;2;255;235;60m",   // 10. Amarelo forte
+                "\u001B[38;2;255;245;75m",   // 11. Subtítulo amarelo claro
+                "\u001B[38;2;255;250;95m"    // 12. Borda inferior amarela
         };
 
         System.out.println(NEGRITO);
