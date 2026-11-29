@@ -3,7 +3,6 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
-
 import java.util.Scanner;
 
 public class Main {
@@ -23,8 +22,6 @@ public class Main {
     private static final String CIANO = "\u001B[38;2;255;140;0m";
     private static final String CINZA = "\u001B[90m";
     private static final String NEGRITO = "\u001B[1m";
-
-
 
     public static void main(String[] args) {
         TelaCapa.mostrarJanela();
@@ -213,7 +210,6 @@ public class Main {
                     if (chefeBase != null) {
                         animarCarregamento("Mobilizando soldados para " + alvo.getNome());
 
-                        // Dificuldade reforçada: Capangas mais resistentes
                         int vidaCapanga = 65 + (alvo.getIdTerritorio() * 15);
                         int danoCapanga = 11 + (alvo.getIdTerritorio() * 3);
                         Inimigo capanga = new Inimigo(900 + alvo.getIdTerritorio(), "Capanga de " + alvo.getGangueDominante().getNome(), vidaCapanga, danoCapanga, alvo.getIdTerritorio());
@@ -222,7 +218,6 @@ public class Main {
                         boolean venceuCapanga = lutarContraInimigo(scanner, jogador, capanga, alvo, false);
 
                         if (venceuCapanga && jogador.estaVivo()) {
-                            // Dificuldade reforçada: Chefe com +45% de vida e +4 de dano
                             int vidaChefeReforcada = (int) Math.round(chefeBase.getVidaAtual() * 1.45);
                             int danoChefeReforcado = chefeBase.atacar() + 4;
                             Inimigo chefe = new Inimigo(chefeBase.getId(), chefeBase.getNome(), vidaChefeReforcada, danoChefeReforcado, alvo.getIdTerritorio());
@@ -250,6 +245,7 @@ public class Main {
                         jogador.setVidaAtual(jogador.getVidaMaxima());
                         dao.atualizarJogador(idJogadorBanco, jogador);
                         registrarHistorico("Tratamento médico clandestino realizado (-$200).");
+                        arteMedico();
                         animarCarregamento("Realizando tratamento clandestino");
                         System.out.println(VERDE_FORTE + "  ✔ Vida restaurada ao máximo e salva no banco!" + RESET);
                     } else {
@@ -259,7 +255,7 @@ public class Main {
                     abrirMercadoNegro(scanner, jogador);
                     dao.atualizarJogador(idJogadorBanco, jogador);
                 } else if (opcao == 5) {
-                    imprimirRankingChefes();
+                    imprimirRankingChefes(scanner);
                 } else if (opcao == 0) {
                     dao.atualizarJogador(idJogadorBanco, jogador);
                     jogando = false;
@@ -271,6 +267,7 @@ public class Main {
                 imprimirTelaVitoriaFinal(jogador);
             } else if (!jogador.estaVivo()) {
                 dao.atualizarJogador(idJogadorBanco, jogador);
+                arteGameOver();
                 System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔════════════════════════════════════════════════════════════════╗" + RESET);
                 linhaCaixa(VERMELHO_FORTE + NEGRITO, "         💀 VOCÊ MORREU! Fim de jogo em Albuquerque.", 64);
                 System.out.println(VERMELHO_FORTE + NEGRITO + "╚════════════════════════════════════════════════════════════════╝" + RESET);
@@ -298,9 +295,14 @@ public class Main {
         System.out.println(CINZA + "  📜 Últimas movimentações: " + RESET + AMARELO + historicoAcoes.getLast() + RESET);
     }
 
-    private static void imprimirRankingChefes() throws SQLException {
+    private static void imprimirRankingChefes(Scanner scanner) throws SQLException {
         List<String> ranking = dao.listarRankingChefes();
-        System.out.println("\n" + DOURADO + "╔═══════════════════════════ TOP 5 CHEFÕES DE ALBUQUERQUE ═══════════════════════════╗" + RESET);
+        System.out.println("\n" + DOURADO + NEGRITO);
+        System.out.println("                           _.+._");
+        System.out.println("                         (^\\/^\\/^)   HALL DA FAMA");
+        System.out.println("                          \\@*@*@/    CARTEL DE ALBUQUERQUE");
+        System.out.println("                          {_____}" + RESET);
+        System.out.println(DOURADO + "╔═══════════════════════════ TOP 5 CHEFÕES DE ALBUQUERQUE ═══════════════════════════╗" + RESET);
         if (ranking.isEmpty()) {
             linhaCaixa(DOURADO, "  Nenhum registro encontrado no ranking ainda.", 84);
         } else {
@@ -309,6 +311,9 @@ public class Main {
             }
         }
         System.out.println(DOURADO + "╚════════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+        scanner.nextLine(); // limpa o buffer do número 5
+        System.out.print(CINZA + "  Pressione ENTER para voltar ao menu..." + RESET);
+        scanner.nextLine();
     }
 
     private static void imprimirRadarTerritorios(List<Territorio> territorios, Gangue minhaGangue) {
@@ -360,6 +365,7 @@ public class Main {
     }
 
     private static void abrirMercadoNegro(Scanner scanner, Jogador jogador) throws SQLException {
+        arteMercadoNegro();
         System.out.println("\n" + DOURADO + "╔═══════════════════════════ MERCADO NEGRO (SAUL GOODMAN) ═══════════════════════════╗" + RESET);
         linhaCaixa(DOURADO, String.format("  Seu saldo atual: %s$%.2f%s", VERDE_FORTE, jogador.getDinheiro(), RESET), 84);
         System.out.println(DOURADO + "╠════════════════════════════════════════════════════════════════════════════════════╣" + RESET);
@@ -483,6 +489,7 @@ public class Main {
     }
 
     private static void imprimirTelaVitoriaFinal(Jogador jogador) {
+        arteVitoriaFinal();
         System.out.println("\n" + DOURADO + NEGRITO + "╔══════════════════════════════════════════════════════════════════════════════╗" + RESET);
         linhaCaixa(DOURADO + NEGRITO, "                 IMPÉRIO CONQUISTADO • FIM DE JOGO (VITÓRIA)", 78);
         System.out.println(DOURADO + NEGRITO + "╠══════════════════════════════════════════════════════════════════════════════╣" + RESET);
@@ -514,6 +521,7 @@ public class Main {
     private static boolean lutarContraInimigo(Scanner scanner, Jogador jogador, Inimigo inimigo, Territorio territorio, boolean conquistarAoVencer) throws SQLException {
         int vidaMaxInimigo = Math.max(50, inimigo.getVidaAtual());
 
+        arteConfronto();
         System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔══════════════════════════════════════════════════════════════════════╗" + RESET);
         linhaCaixa(VERMELHO_FORTE + NEGRITO, "  ⚔️  CONFRONTO EM: " + territorio.getNome().toUpperCase(), 70);
         linhaCaixa(VERMELHO_FORTE + NEGRITO, "  💀 ALVO: " + inimigo.getNome() + "  |  ❤️  VIDA: " + inimigo.getVidaAtual(), 70);
@@ -538,7 +546,6 @@ public class Main {
             int acao = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Ação: " + RESET, 1, 4);
 
             if (acao == 1) {
-                // Bônus de patente mais contido (+1 a cada 15 de respeito)
                 int bonusPatente = jogador.getNivelRespeito() / 15;
                 int danoJogador = jogador.atacar() + bonusPatente;
                 inimigo.setVidaAtual(inimigo.getVidaAtual() - danoJogador);
@@ -578,6 +585,7 @@ public class Main {
                 int respeitoGanho = calcularRespeitoGanho(territorio);
                 String gangueDerrotada = (territorio.getGangueDominante() != null) ? territorio.getGangueDominante().getNome() : "Rival";
 
+                arteConquista();
                 System.out.println("\n" + VERDE_FORTE + NEGRITO + "  🏆 VITÓRIA! Você derrotou " + inimigo.getNome() + " (" + gangueDerrotada + ") e dominou " + territorio.getNome() + "!" + RESET);
                 System.out.println(CIANO + "  ⭐ Respeito ganho: +" + respeitoGanho + " (Total: " + (jogador.getNivelRespeito() + respeitoGanho) + ")" + RESET);
 
@@ -719,6 +727,114 @@ public class Main {
         for (int i = 0; i < linhas.length; i++) {
             System.out.println(degrade[i] + linhas[i] + RESET);
         }
+    }
+
+    private static void arteConfronto() {
+        System.out.println();
+        System.out.println(CINZA + NEGRITO + "                 (  )  ) )  ( " + RESET);
+        System.out.println("   " + DOURADO + NEGRITO + "[███]" + VERMELHO_FORTE + "=≡*   " + CINZA + "( (   )  ) )  " + VERMELHO_FORTE + NEGRITO + ",_______________________________________" + RESET);
+        System.out.println(VERMELHO_FORTE + NEGRITO + "                       |_________________,----------._ [____]  \"\"-,__  __....-----=====" + RESET);
+        System.out.println(VERMELHO_FORTE + NEGRITO + "                                      (_(||||||||||||)___________/   \"\"                |" + RESET);
+        System.out.println(VERMELHO_FORTE + NEGRITO + "                                         `----------'        [ ))\"-,                   |" + RESET);
+        System.out.println(VERMELHO_FORTE + NEGRITO + "                                                              \"\"    `,  _,--....___    |" + RESET);
+        System.out.println(VERMELHO_FORTE + NEGRITO + "                                                                      `/           \"\"\"\"" + RESET);
+        System.out.println();
+    }
+
+    private static void arteMercadoNegro() {
+        String[] arte = {
+                "                        .-------.",
+                "                   .----'-------'----.",
+                "                   |  [SAUL GOODMAN]  |    \"Melhor ligar para o Saul!\"",
+                "                   |  $$$  $$$  $$$   |       Mercado Negro & Lavagem",
+                "                   |__________________|"
+        };
+        System.out.println(DOURADO + NEGRITO);
+        for (String linha : arte) System.out.println(linha);
+        System.out.println(RESET);
+    }
+    private static void arteMedico() {
+        String[] arte = {
+                "                     [ + ]",
+                "                 .-----------.",
+                "                |   _     _   |",
+                "                |  | |___| |  |        [ CLÍNICA CLANDESTINA ]",
+                "                |  |  ___  |  |      \"Sem perguntas. Só dinheiro.\"",
+                "                |  |_|   |_|  |",
+                "                 '-----------'"
+        };
+        System.out.println(VERDE_FORTE + NEGRITO);
+        for (String linha : arte) System.out.println(linha);
+        System.out.println(RESET);
+    }
+
+    private static void arteConquista() {
+        String[] arte = {
+                "                   |\\_______________ (_____\\\\______________",
+                "           HH======#H###############H#######################",
+                "                   ' ~\"\"\"\"\"\"\"\"\"\"\"\"\"\"`##(_))#H\\\"\"\"\"\"Y########",
+                "                                     ))    \\#H\\       `\"Y###",
+                "                                     \"      }#H)"
+        };
+        System.out.println(CIANO + NEGRITO);
+        for (String linha : arte) System.out.println(linha);
+        System.out.println(RESET);
+    }
+
+    private static void arteVitoriaFinal() {
+        String[] arte = {
+                "                         _.+._",
+                "                       (^\\/^\\/^)",
+                "                        \\@*@*@/",
+                "                        {_____}",
+                "           .-------------------------------.",
+                "           |   REI DO CARTEL DE ALBUQUERQUE |",
+                "           '-------------------------------'"
+        };
+        System.out.println(DOURADO + NEGRITO);
+        for (String linha : arte) System.out.println(linha);
+        System.out.println(RESET);
+    }
+
+    private static void arteGameOver() {
+        String CINZA_OSSO = "\u001B[38;2;175;175;180m";
+        String SOMBRA     = "\u001B[38;2;95;95;105m";
+        String BRANCO     = "\u001B[97m";
+
+        String[] arte = {
+                "                  " + SOMBRA + "..:::////XXXXXXXX\\\\\\\\\\\\:::.." + RESET,
+                "              " + SOMBRA + ".::///XXX" + CINZA_OSSO + "################" + SOMBRA + "XXX\\\\\\::." + RESET,
+                "            " + SOMBRA + ".://XX" + CINZA_OSSO + "####////\\\\\\\\////\\\\\\\\####" + SOMBRA + "XX\\\\:." + RESET,
+                "          " + SOMBRA + ".://X" + CINZA_OSSO + "###///XXXX\\\\\\\\////XXXX\\\\\\###" + SOMBRA + "X\\\\:." + RESET + "      " + VERMELHO_FORTE + NEGRITO + " ██████╗  █████╗ ███╗   ███╗███████╗" + RESET,
+                "         " + SOMBRA + ".//X" + CINZA_OSSO + "###//XX" + SOMBRA + "::::::::::::::" + CINZA_OSSO + "XX\\\\###" + SOMBRA + "X\\\\.     " + VERMELHO_FORTE + NEGRITO + "██╔════╝ ██╔══██╗████╗ ████║██╔════╝" + RESET,
+                "        " + SOMBRA + ".//X" + CINZA_OSSO + "##//XX" + SOMBRA + "::" + CINZA_OSSO + "####\\\\//####" + SOMBRA + "::" + CINZA_OSSO + "XX\\\\##" + SOMBRA + "X\\\\.    " + VERMELHO_FORTE + NEGRITO + "██║  ███╗███████║██╔████╔██║█████╗  " + RESET,
+                "        " + SOMBRA + "//X" + CINZA_OSSO + "##//XX" + SOMBRA + ":" + CINZA_OSSO + "###/        \\###" + SOMBRA + ":" + CINZA_OSSO + "XX\\\\##" + SOMBRA + "X\\\\    " + VERMELHO_FORTE + NEGRITO + "██║   ██║██╔══██║██║╚██╔╝██║██╔══╝  " + RESET,
+                "       " + SOMBRA + "//X" + CINZA_OSSO + "##/        \\##/          \\##/\\##" + SOMBRA + "X\\\\   " + VERMELHO_FORTE + NEGRITO + "╚██████╔╝██║  ██║██║ ╚═╝ ██║███████╗" + RESET,
+                "       " + SOMBRA + "//X" + CINZA_OSSO + "#|          |#/            \\#|\\##" + SOMBRA + "X\\\\   " + VERMELHO_FORTE + NEGRITO + " ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝" + RESET,
+                "       " + SOMBRA + "//X" + CINZA_OSSO + "#|          |#\\            /#|/##" + SOMBRA + "X\\\\" + RESET,
+                "       " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\        /##\\          /##//##" + SOMBRA + "X//    " + VERMELHO_FORTE + NEGRITO + " ██████╗ ██╗   ██╗███████╗██████╗ " + RESET,
+                "        " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX/###/  /\\  \\###\\XX//##" + SOMBRA + "X//     " + VERMELHO_FORTE + NEGRITO + "██╔═══██╗██║   ██║██╔════╝██╔══██╗" + RESET,
+                "         " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX##/  /  \\  \\##XX//##" + SOMBRA + "X//      " + VERMELHO_FORTE + NEGRITO + "██║   ██║██║   ██║█████╗  ██████╔╝" + RESET,
+                "          " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX#|  /    \\  |#XX//##" + SOMBRA + "X//       " + VERMELHO_FORTE + NEGRITO + "██║   ██║╚██╗ ██╔╝██╔══╝  ██╔══██╗" + RESET,
+                "           " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\X#|_/      \\_|#X//##" + SOMBRA + "X//        " + VERMELHO_FORTE + NEGRITO + "╚██████╔╝ ╚████╔╝ ███████╗██║  ██║" + RESET,
+                "            " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XXXXXXXXXXXXXXXX//##" + SOMBRA + "X//          " + VERMELHO_FORTE + NEGRITO + "╚═════╝   ╚═══╝  ╚══════╝╚═╝  ╚═╝" + RESET,
+                "             " + SOMBRA + "\\\\X" + CINZA_OSSO + "##" + BRANCO + "U  U  U  U  U  U" + CINZA_OSSO + "##" + SOMBRA + "X//" + RESET,
+                "              " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▀▀ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀" + CINZA_OSSO + "#" + SOMBRA + "X//        "     + VERMELHO_FORTE + NEGRITO + "[  V O C Ê   M O R R E U  ]" + RESET,
+                "               " + SOMBRA + "\\\\X" + CINZA_OSSO + "##/            \\##" + SOMBRA + "X//" + RESET,
+                "                " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET,
+                "                 " + SOMBRA + "\\\\X" + CINZA_OSSO + "|              |" + SOMBRA + "X//" + RESET,
+                "                  " + SOMBRA + "\\\\X" + CINZA_OSSO + "|            |" + SOMBRA + "X//" + RESET,
+                "                   " + SOMBRA + "\\\\X" + CINZA_OSSO + "\\          /" + SOMBRA + "X//" + RESET,
+                "                    " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▄▄ ▄▄ ▄▄ ▄▄" + CINZA_OSSO + "#" + SOMBRA + "X//" + RESET,
+                "                     " + SOMBRA + "\\\\X" + CINZA_OSSO + "##########" + SOMBRA + "X//" + RESET,
+                "                      " + SOMBRA + "'::\\\\XXXXXX//::'" + RESET
+        };
+
+        System.out.println();
+        for (String linha : arte) {
+            System.out.println(linha);
+        }
+        System.out.println();
     }
 
     private static String gerarBarraVida(int atual, int maxima) {
