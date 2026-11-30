@@ -57,22 +57,23 @@ CREATE TABLE inventario_jogador (
     FOREIGN KEY (item_id) REFERENCES item(id_item)
 );
 
+-- 5 Gangues principais
 INSERT INTO gangue (id_gangue, nome, bonus_ataque, dinheiro_inicial) VALUES
 (1, 'Cartel Salamanca', 15, 250.00),
 (2, 'Los Pollos Hermanos (Gus)', 12, 450.00),
 (3, 'Império Heisenberg', 13, 350.00),
 (4, 'Gangue do Tio Jack', 16, 200.00),
-(5, 'Madrigal Electromotive', 11, 500.00),
-(6, 'Associados Saul Goodman', 10, 400.00);
+(5, 'Madrigal Electromotive', 11, 500.00);
 
+-- Recompensas restauradas (de $720 até $6.600)
 INSERT INTO territorio (id_territorio, nome, nivel_dificuldade, recompensa_dinheiro, gangue_dominante_id) VALUES
-(1, 'Deserto de Tohajiilee', 1, 240.00, 3),
-(2, 'Restaurante Los Pollos Hermanos', 2, 336.00, 2),
-(3, 'Superlaboratório Subterrâneo', 3, 420.00, 2),
-(4, 'Lava-Jato A1A', 2, 420.00, 3),
-(5, 'Escritório do Saul Goodman', 3, 480.00, 6),
-(6, 'Complexo da Gangue do Jack', 4, 660.00, 4),
-(7, 'Mansão Don Eladio (México)', 5, 960.00, 5);
+(1, 'Deserto de Tohajiilee', 1, 720.00, 3),
+(2, 'Restaurante Los Pollos Hermanos', 2, 1200.00, 2),
+(3, 'Superlaboratório Subterrâneo', 3, 1800.00, 2),
+(4, 'Lava-Jato A1A', 2, 2400.00, 3),
+(5, 'Escritório do Saul Goodman', 3, 3200.00, 5),
+(6, 'Complexo da Gangue do Jack', 4, 4800.00, 4),
+(7, 'Mansão Don Eladio (México)', 5, 6600.00, 1);
 
 INSERT INTO inimigo (id, nome, vida_atual, vida_maxima, dano, id_territorio) VALUES
 (1, 'Krazy-8 & Emilio', 75, 75, 10, 1),
