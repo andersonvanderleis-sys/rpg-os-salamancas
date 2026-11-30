@@ -3,6 +3,7 @@ import java.util.List;
 
 public class Jogador extends Personagem {
     private double dinheiro;
+    private double dinheiroSujo;
     private int nivelRespeito;
     private Gangue gangue;
     private List<Item> inventario;
@@ -15,6 +16,7 @@ public class Jogador extends Personagem {
     public Jogador(int id, String nome, int vidaAtual, int vidaMaxima, double dinheiro, int nivelRespeito, Gangue gangue) {
         super(id, nome, vidaAtual, vidaMaxima);
         this.dinheiro = dinheiro;
+        this.dinheiroSujo = 0.0;
         this.nivelRespeito = nivelRespeito;
         this.gangue = gangue;
         this.inventario = new ArrayList<>();
@@ -23,7 +25,6 @@ public class Jogador extends Personagem {
 
     @Override
     public int atacar() {
-        // Dano base equilibrado (8 + bônus da gangue)
         int danoBase = 8 + (gangue != null ? gangue.getBonusAtaque() : 0);
         if (turnosDobroDano > 0) {
             turnosDobroDano--;
@@ -57,6 +58,8 @@ public class Jogador extends Personagem {
     public List<Item> getInventario() { return inventario; }
     public double getDinheiro() { return dinheiro; }
     public void setDinheiro(double dinheiro) { this.dinheiro = dinheiro; }
+    public double getDinheiroSujo() { return dinheiroSujo; }
+    public void setDinheiroSujo(double dinheiroSujo) { this.dinheiroSujo = dinheiroSujo; }
     public int getNivelRespeito() { return nivelRespeito; }
     public void setNivelRespeito(int nivelRespeito) { this.nivelRespeito = nivelRespeito; }
     public Gangue getGangue() { return gangue; }

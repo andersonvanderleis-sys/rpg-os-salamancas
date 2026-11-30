@@ -6,6 +6,7 @@ import java.util.Random;
 import java.util.Scanner;
 
 public class Main {
+    private static boolean avisoDeaAtivo = false;
     private static final Random random = new Random();
     private static final JogadorDAO dao = new JogadorDAO();
     private static int idJogadorBanco = -1;
@@ -83,6 +84,7 @@ public class Main {
                         jogador = saveSelecionado;
                         idJogadorBanco = jogador.getId();
                         dao.carregarInventarioJogador(idJogadorBanco, jogador);
+                        avisoDeaAtivo = jogador.getDinheiroSujo() > 5000;
                         iniciarNovoJogo = false;
 
                         registrarHistorico("Save carregado: " + jogador.getNome() + " retornou a Albuquerque.");
@@ -122,6 +124,7 @@ public class Main {
 
                 jogador = new Jogador(1, nomeJogador, 100, 100, gangueEscolhida.getDinheiroInicial(), 0, gangueEscolhida);
                 idJogadorBanco = dao.salvarNovoJogador(jogador);
+                avisoDeaAtivo = false;
 
                 for (int i = 0; i < territorios.size(); i++) {
                     Territorio t = territorios.get(i);
@@ -159,19 +162,42 @@ public class Main {
 
                 linhaCaixa(ROXO, String.format("  Vida:     %s (%3d/%3d)",
                         gerarBarraVida(jogador.getVidaAtual(), jogador.getVidaMaxima()), jogador.getVidaAtual(), jogador.getVidaMaxima()), 88);
-                linhaCaixa(ROXO, String.format("  Dinheiro: %s$%-12.2f%s             Respeito: %s%d%s",
+                linhaCaixa(ROXO, String.format("  Limpo:    %s$%-12.2f%s             Respeito: %s%d%s",
                         VERDE_FORTE, jogador.getDinheiro(), RESET, CIANO, jogador.getNivelRespeito(), RESET), 88);
+
+                String alertaSujo = jogador.getDinheiroSujo() > 5000
+                        ? VERMELHO_FORTE + NEGRITO + "(⚠️ RADAR DEA! Lave antes de invadir!)" + RESET
+                        : "(Lave no Lava-Jato A1A!)";
+                linhaCaixa(ROXO, String.format("  Sujo:     %s$%-12.2f%s             %s",
+                        AMARELO, jogador.getDinheiroSujo(), RESET, alertaSujo), 88);
+
                 System.out.println(ROXO + "╠════════════════════════════════════════ AÇÕES ═════════════════════════════════════════╣" + RESET);
-                linhaCaixa(ROXO, "  " + CIANO + "[1]" + RESET + " 🔫 Invadir Território", 88);
+                linhaCaixa(ROXO, "  " + CIANO + "[1]" + RESET + " 🔫 Invadir Território (Ganha Dinheiro Sujo)", 88);
                 linhaCaixa(ROXO, "  " + CIANO + "[2]" + RESET + " 🎒 Abrir Mochila (Usar Item)", 88);
-                linhaCaixa(ROXO, "  " + CIANO + "[3]" + RESET + " 💉 Médico Clandestino (Recuperar Vida Total - " + VERDE + "$200" + RESET + ")", 88);
-                linhaCaixa(ROXO, "  " + CIANO + "[4]" + RESET + " 💼 Mercado Negro (Saul Goodman)", 88);
+                linhaCaixa(ROXO, "  " + CIANO + "[3]" + RESET + " 💉 Médico Clandestino (Recuperar Vida Total - " + VERDE + "$200 Limpo" + RESET + ")", 88);
+                linhaCaixa(ROXO, "  " + CIANO + "[4]" + RESET + " 💼 Mercado Negro (Saul Goodman - Usa Dinheiro Limpo)", 88);
                 linhaCaixa(ROXO, "  " + CIANO + "[5]" + RESET + " 🏆 Ranking dos Chefões de Albuquerque", 88);
+                linhaCaixa(ROXO, "  " + CIANO + "[6]" + RESET + " 🧼 Lavar Dinheiro (Lava-Jato A1A - Taxa 25%)", 88);
                 linhaCaixa(ROXO, "  " + VERMELHO_FORTE + "[0]" + RESET + " 💾 Salvar e Sair do Jogo", 88);
                 System.out.println(ROXO + "╚════════════════════════════════════════════════════════════════════════════════════════╝" + RESET);
-                int opcao = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Escolha uma ação: " + RESET, 0, 5);
+                int opcao = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Escolha uma ação: " + RESET, 0, 6);
 
                 if (opcao == 1) {
+                    if (avisoDeaAtivo && jogador.getDinheiroSujo() > 5000) {
+                        double confiscado = jogador.getDinheiroSujo() * 0.40;
+                        jogador.setDinheiroSujo(jogador.getDinheiroSujo() - confiscado);
+                        avisoDeaAtivo = false;
+                        dao.atualizarJogador(idJogadorBanco, jogador);
+                        registrarHistorico(String.format("DEA apreendeu $%.2f (40%%) antes da invasão!", confiscado));
+
+                        System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔═══════════════════════════ OPERAÇÃO DA DEA (APREENSÃO) ══════════════════════════╗" + RESET);
+                        linhaCaixa(VERMELHO_FORTE + NEGRITO, "  🚔 VOCÊ IGNOROU O ALERTA E SAIU PARA INVADIR COM MAIS DE $5.000 SUJOS!", 82);
+                        linhaCaixa(VERMELHO_FORTE + NEGRITO, String.format("  💸 A DEA interceptou seu caixa e apreendeu 40%%: -$%.2f (Restou: $%.2f)", confiscado, jogador.getDinheiroSujo()), 82);
+                        System.out.println(VERMELHO_FORTE + NEGRITO + "╚══════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+                    } else if (jogador.getDinheiroSujo() <= 5000) {
+                        avisoDeaAtivo = false;
+                    }
+
                     System.out.println("\n" + AMARELO + "╔═════════════════════════════ ESCOLHA O ALVO DA INVASÃO ═════════════════════════════╗" + RESET);
                     for (int i = 0; i < territorios.size(); i++) {
                         Territorio t = territorios.get(i);
@@ -183,7 +209,7 @@ public class Main {
                                 CIANO, (i + 1), RESET,
                                 NEGRITO, t.getNome(), RESET,
                                 statusDono,
-                                VERDE_FORTE, t.getRecompensaDinheiro(), RESET);
+                                AMARELO, t.getRecompensaDinheiro(), RESET);
                         linhaCaixa(AMARELO, linhaAlvo, 85);
                     }
                     linhaCaixa(AMARELO, "  " + VERMELHO_FORTE + "[0]" + RESET + " Voltar", 88);
@@ -249,13 +275,16 @@ public class Main {
                         animarCarregamento("Realizando tratamento clandestino");
                         System.out.println(VERDE_FORTE + "  ✔ Vida restaurada ao máximo e salva no banco!" + RESET);
                     } else {
-                        System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro insuficiente! Você precisa de $200." + RESET);
+                        System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro limpo insuficiente! Lave seu dinheiro sujo primeiro." + RESET);
                     }
                 } else if (opcao == 4) {
                     abrirMercadoNegro(scanner, jogador);
                     dao.atualizarJogador(idJogadorBanco, jogador);
                 } else if (opcao == 5) {
                     imprimirRankingChefes(scanner);
+                } else if (opcao == 6) {
+                    lavarDinheiro(scanner, jogador);
+                    dao.atualizarJogador(idJogadorBanco, jogador);
                 } else if (opcao == 0) {
                     dao.atualizarJogador(idJogadorBanco, jogador);
                     jogando = false;
@@ -281,6 +310,86 @@ public class Main {
         } finally {
             scanner.close();
         }
+    }
+
+    private static void lavarDinheiro(Scanner scanner, Jogador jogador) {
+        double sujo = jogador.getDinheiroSujo();
+        System.out.println("\n" + CIANO + "╔═══════════════════════════ LAVA-JATO A1A (LAVAGEM) ════════════════════════════╗" + RESET);
+        linhaCaixa(CIANO, String.format("  💰 Dinheiro Sujo EXATO disponível: %s$%.2f%s  |  Dinheiro Limpo: %s$%.2f%s",
+                AMARELO + NEGRITO, sujo, RESET, VERDE_FORTE, jogador.getDinheiro(), RESET), 80);
+        linhaCaixa(CIANO, String.format("  ⚠️  Limite máximo para lavar agora:  %s$%.2f%s  |  Taxa do Saul: %s25%%%s",
+                DOURADO + NEGRITO, sujo, RESET, VERMELHO_FORTE, RESET), 80);
+        System.out.println(CIANO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+
+        if (sujo <= 0) {
+            System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔════════════════════════════════════════════════════════════════════════════════╗" + RESET);
+            linhaCaixa(VERMELHO_FORTE + NEGRITO, "  🚨 SALDO SUJO ZERADO ($0.00)! Invada territórios antes de lavar dinheiro.", 80);
+            System.out.println(VERMELHO_FORTE + NEGRITO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+            return;
+        }
+
+        System.out.println("  " + CIANO + "[1]" + RESET + String.format(" 🧼 Lavar TUDO ($%.2f)", sujo));
+        System.out.println("  " + CIANO + "[2]" + RESET + " 💵 Escolher valor específico (Limite: $" + String.format("%.2f", sujo) + ")");
+        System.out.println("  " + VERMELHO_FORTE + "[0]" + RESET + " Voltar ao Menu Principal");
+        int escolha = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Opção: " + RESET, 0, 2);
+
+        if (escolha == 0) return;
+
+        double valorParaLavar = 0;
+        if (escolha == 1) {
+            valorParaLavar = sujo;
+        } else {
+            scanner.nextLine(); // limpa buffer
+            while (true) {
+                System.out.printf(DOURADO + NEGRITO + "  ➤ Digite o valor para lavar (Máx $%.2f ou 0 para cancelar): $" + RESET, sujo);
+                String entrada = scanner.nextLine().trim().replace(",", ".");
+
+                try {
+                    valorParaLavar = Double.parseDouble(entrada);
+                } catch (NumberFormatException e) {
+                    System.out.println(VERMELHO_FORTE + "  ✖ Digite apenas números válidos!" + RESET);
+                    continue;
+                }
+
+                if (valorParaLavar == 0) {
+                    System.out.println(AMARELO + "  ↩ Operação cancelada." + RESET);
+                    return;
+                }
+
+                if (valorParaLavar < 0) {
+                    System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔═══════════════════════════════ ERRO DE OPERAÇÃO ═══════════════════════════════╗" + RESET);
+                    linhaCaixa(VERMELHO_FORTE + NEGRITO, "  🚨 VALOR INVÁLIDO! Não é permitido lavar valores negativos.", 80);
+                    System.out.println(VERMELHO_FORTE + NEGRITO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+                    continue;
+                }
+
+                if (valorParaLavar > sujo) {
+                    double excesso = valorParaLavar - sujo;
+                    System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔════════════════════════════ ALERTA: LIMITE EXCEDIDO ═══════════════════════════╗" + RESET);
+                    linhaCaixa(VERMELHO_FORTE + NEGRITO, String.format("  🚨 VOCÊ NÃO TEM ESSE DINHEIRO SUJO TODO! (Passou $%.2f do limite)", excesso), 80);
+                    linhaCaixa(VERMELHO_FORTE + NEGRITO, String.format("  💰 Seu saldo sujo exato é: $%.2f | Tentativa: $%.2f", sujo, valorParaLavar), 80);
+                    System.out.println(VERMELHO_FORTE + NEGRITO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
+                    continue;
+                }
+
+                break; // valor dentro do limite!
+            }
+        }
+
+        double taxa = valorParaLavar * 0.25;
+        double limpoRecebido = valorParaLavar - taxa;
+
+        jogador.setDinheiroSujo(sujo - valorParaLavar);
+        if (jogador.getDinheiroSujo() <= 5000) {
+            avisoDeaAtivo = false;
+        }
+        jogador.setDinheiro(jogador.getDinheiro() + limpoRecebido);
+
+        animarCarregamento("Passando notas pelo caixa do Lava-Jato A1A");
+        registrarHistorico(String.format("Lavou $%.2f (recebeu $%.2f limpos).", valorParaLavar, limpoRecebido));
+        System.out.printf(VERDE_FORTE + NEGRITO + "  ✔ Lavagem concluída! Taxa (25%%): -$%.2f | Dinheiro Limpo ganho: +$%.2f%n" + RESET, taxa, limpoRecebido);
+        System.out.printf(CIANO + "  📊 Saldo atualizado -> Dinheiro Sujo: $%.2f | Dinheiro Limpo: $%.2f%n" + RESET,
+                jogador.getDinheiroSujo(), jogador.getDinheiro());
     }
 
     private static void registrarHistorico(String evento) {
@@ -311,7 +420,7 @@ public class Main {
             }
         }
         System.out.println(DOURADO + "╚════════════════════════════════════════════════════════════════════════════════════╝" + RESET);
-        scanner.nextLine(); // limpa o buffer do número 5
+        scanner.nextLine();
         System.out.print(CINZA + "  Pressione ENTER para voltar ao menu..." + RESET);
         scanner.nextLine();
     }
@@ -367,7 +476,7 @@ public class Main {
     private static void abrirMercadoNegro(Scanner scanner, Jogador jogador) throws SQLException {
         arteMercadoNegro();
         System.out.println("\n" + DOURADO + "╔═══════════════════════════ MERCADO NEGRO (SAUL GOODMAN) ═══════════════════════════╗" + RESET);
-        linhaCaixa(DOURADO, String.format("  Seu saldo atual: %s$%.2f%s", VERDE_FORTE, jogador.getDinheiro(), RESET), 84);
+        linhaCaixa(DOURADO, String.format("  Seu saldo limpo atual: %s$%.2f%s", VERDE_FORTE, jogador.getDinheiro(), RESET), 84);
         System.out.println(DOURADO + "╠════════════════════════════════════════════════════════════════════════════════════╣" + RESET);
         linhaCaixa(DOURADO, "  " + CIANO + "[1]" + RESET + " 🦺 Colete Balístico (+25 Vida Máxima imediata)              - " + VERDE_FORTE + "$300.00" + RESET, 84);
         linhaCaixa(DOURADO, "  " + CIANO + "[2]" + RESET + " 🍗 Balde Los Pollos (Cura +40 na mochila)                    - " + VERDE_FORTE + "$150.00" + RESET, 84);
@@ -385,7 +494,7 @@ public class Main {
                 registrarHistorico("Comprou Colete Balístico (+25 Vida Máx) com Saul Goodman.");
                 System.out.println(VERDE_FORTE + "  ✔ Colete equipado! Vida máxima subiu para " + jogador.getVidaMaxima() + "." + RESET);
             } else {
-                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro insuficiente!" + RESET);
+                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro limpo insuficiente! Lave seu dinheiro sujo primeiro." + RESET);
             }
         } else if (escolha == 2) {
             if (jogador.getDinheiro() >= 150) {
@@ -395,7 +504,7 @@ public class Main {
                 registrarHistorico("Comprou Balde Los Pollos no Mercado Negro.");
                 System.out.println(VERDE_FORTE + "  ✔ Balde do Los Pollos adicionado à mochila!" + RESET);
             } else {
-                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro insuficiente!" + RESET);
+                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro limpo insuficiente! Lave seu dinheiro sujo primeiro." + RESET);
             }
         } else if (escolha == 3) {
             if (jogador.getDinheiro() >= 400) {
@@ -405,7 +514,7 @@ public class Main {
                 registrarHistorico("Comprou Cristal Azul no Mercado Negro.");
                 System.out.println(VERDE_FORTE + "  ✔ Cristal Azul adicionado à mochila!" + RESET);
             } else {
-                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro insuficiente!" + RESET);
+                System.out.println(VERMELHO_FORTE + "  ✖ Dinheiro limpo insuficiente! Lave seu dinheiro sujo primeiro." + RESET);
             }
         }
     }
@@ -463,19 +572,30 @@ public class Main {
             double suborno = Math.min(jogador.getDinheiro(), 100);
             if (suborno > 0) {
                 jogador.setDinheiro(jogador.getDinheiro() - suborno);
-                registrarHistorico("Pagou $" + suborno + " de suborno em batida da DEA.");
-                digitarLento("\n" + VERMELHO_FORTE + "  🚨 BATIDA DA DEA! Você pagou $" + suborno + " de suborno para escapar da emboscada." + RESET, 12);
+                registrarHistorico("Pagou $" + suborno + " de suborno em blitz local.");
+                digitarLento("\n" + VERMELHO_FORTE + "  🚨 BLITZ POLICIAL! Você pagou $" + suborno + " de suborno para passar sem problemas." + RESET, 12);
             } else {
                 int dano = 18;
                 jogador.setVidaAtual(Math.max(1, jogador.getVidaAtual() - dano));
-                registrarHistorico("Fugiu de batida da DEA sem suborno (-" + dano + " HP).");
-                digitarLento("\n" + VERMELHO_FORTE + "  🚨 BATIDA DA DEA! Sem dinheiro para suborno, você fugiu trocando tiros (-" + dano + " de vida)." + RESET, 12);
+                registrarHistorico("Fugiu de blitz sem suborno (-" + dano + " HP).");
+                digitarLento("\n" + VERMELHO_FORTE + "  🚨 BLITZ POLICIAL! Sem dinheiro limpo para suborno, você fugiu trocando tiros (-" + dano + " de vida)." + RESET, 12);
             }
         } else if (sorteio <= 50) {
             double bonus = 150;
-            jogador.setDinheiro(jogador.getDinheiro() + bonus);
-            registrarHistorico("Encontrou carregamento extra (+$" + bonus + ").");
-            digitarLento("\n" + VERDE_FORTE + "  💰 CARREGAMENTO EXTRA! Um informante deixou $" + bonus + " escondidos no território!" + RESET, 12);
+            jogador.setDinheiroSujo(jogador.getDinheiroSujo() + bonus);
+            registrarHistorico("Encontrou carregamento extra (+$" + bonus + " sujos).");
+            digitarLento("\n" + AMARELO + "  💰 CARREGAMENTO EXTRA! Um informante deixou $" + bonus + " em DINHEIRO SUJO escondidos no território!" + RESET, 12);
+        }
+
+        if (jogador.getDinheiroSujo() > 5000 && !avisoDeaAtivo) {
+            avisoDeaAtivo = true;
+            registrarHistorico("ALERTA DEA: Dinheiro sujo passou de $5.000!");
+            System.out.println("\n" + VERMELHO_FORTE + NEGRITO + "╔═══════════════════════════════ ALERTA VERMELHO: DEA ═══════════════════════════════╗" + RESET);
+            linhaCaixa(VERMELHO_FORTE + NEGRITO, String.format("  ⚠️  ATENÇÃO! Você acumulou $%.2f em DINHEIRO SUJO (passou de $5.000,00)!", jogador.getDinheiroSujo()), 82);
+            linhaCaixa(VERMELHO_FORTE + NEGRITO, "  🚔 A DEA está monitorando suas movimentações financeiras em Albuquerque.", 82);
+            linhaCaixa(VERMELHO_FORTE + NEGRITO, "  🧼 LAVE ESSE DINHEIRO NO LAVA-JATO A1A ANTES DA PRÓXIMA INVASÃO,", 82);
+            linhaCaixa(VERMELHO_FORTE + NEGRITO, "     ou 40% DO SEU DINHEIRO SUJO SERÁ APREENDIDO!", 82);
+            System.out.println(VERMELHO_FORTE + NEGRITO + "╚════════════════════════════════════════════════════════════════════════════════════╝" + RESET);
         }
     }
 
@@ -498,7 +618,7 @@ public class Main {
         System.out.println(DOURADO + NEGRITO + "╠══════════════════════════════════════════════════════════════════════════════╣" + RESET);
         linhaCaixa(DOURADO + NEGRITO, "  Chefe Supremo:    " + jogador.getNome(), 78);
         linhaCaixa(DOURADO + NEGRITO, "  Facção Vencedora: " + jogador.getGangue().getNome(), 78);
-        linhaCaixa(DOURADO + NEGRITO, String.format("  Fortuna Final:    $%.2f", jogador.getDinheiro()), 78);
+        linhaCaixa(DOURADO + NEGRITO, String.format("  Fortuna Limpa:    $%.2f", jogador.getDinheiro()), 78);
         linhaCaixa(DOURADO + NEGRITO, "  Respeito Total:   " + jogador.getNivelRespeito(), 78);
         System.out.println(DOURADO + NEGRITO + "╚══════════════════════════════════════════════════════════════════════════════╝" + RESET);
     }
@@ -587,12 +707,13 @@ public class Main {
 
                 arteConquista();
                 System.out.println("\n" + VERDE_FORTE + NEGRITO + "  🏆 VITÓRIA! Você derrotou " + inimigo.getNome() + " (" + gangueDerrotada + ") e dominou " + territorio.getNome() + "!" + RESET);
+                System.out.println(AMARELO + "  💵 Saque obtido: +$" + String.format("%.2f", territorio.getRecompensaDinheiro()) + " em DINHEIRO SUJO (lave no Lava-Jato A1A!)" + RESET);
                 System.out.println(CIANO + "  ⭐ Respeito ganho: +" + respeitoGanho + " (Total: " + (jogador.getNivelRespeito() + respeitoGanho) + ")" + RESET);
 
                 territorio.setGangueDominante(jogador.getGangue());
-                jogador.setDinheiro(jogador.getDinheiro() + territorio.getRecompensaDinheiro());
+                jogador.setDinheiroSujo(jogador.getDinheiroSujo() + territorio.getRecompensaDinheiro());
                 jogador.setNivelRespeito(jogador.getNivelRespeito() + respeitoGanho);
-                registrarHistorico("Dominou " + territorio.getNome() + " (+" + respeitoGanho + " Respeito).");
+                registrarHistorico("Dominou " + territorio.getNome() + " (+$" + territorio.getRecompensaDinheiro() + " sujos).");
 
                 sortearLootTerritorio(jogador, territorio);
                 verificarEventoAleatorio(jogador);
@@ -709,18 +830,18 @@ public class Main {
         };
 
         String[] degrade = {
-                "\u001B[38;2;205;55;10m",    // 1. Terracota profundo (topo)
-                "\u001B[38;2;220;70;10m",    // 2. Laranja queimado escuro
-                "\u001B[38;2;235;90;5m",     // 3. Laranja queimado
-                "\u001B[38;2;250;115;0m",    // 4. Laranja deserto
-                "\u001B[38;2;255;140;0m",    // 5. Laranja vibrante
-                "\u001B[38;2;255;165;10m",   // 6. Âmbar alaranjado
-                "\u001B[38;2;255;190;20m",   // 7. Âmbar dourado
-                "\u001B[38;2;255;210;30m",   // 8. Dourado brilhante
-                "\u001B[38;2;255;225;45m",   // 9. Amarelo solar
-                "\u001B[38;2;255;235;60m",   // 10. Amarelo forte
-                "\u001B[38;2;255;245;75m",   // 11. Subtítulo amarelo claro
-                "\u001B[38;2;255;250;95m"    // 12. Borda inferior amarela
+                "\u001B[38;2;205;55;10m",
+                "\u001B[38;2;220;70;10m",
+                "\u001B[38;2;235;90;5m",
+                "\u001B[38;2;250;115;0m",
+                "\u001B[38;2;255;140;0m",
+                "\u001B[38;2;255;165;10m",
+                "\u001B[38;2;255;190;20m",
+                "\u001B[38;2;255;210;30m",
+                "\u001B[38;2;255;225;45m",
+                "\u001B[38;2;255;235;60m",
+                "\u001B[38;2;255;245;75m",
+                "\u001B[38;2;255;250;95m"
         };
 
         System.out.println(NEGRITO);
@@ -753,6 +874,7 @@ public class Main {
         for (String linha : arte) System.out.println(linha);
         System.out.println(RESET);
     }
+
     private static void arteMedico() {
         String[] arte = {
                 "                     [ + ]",
@@ -821,7 +943,7 @@ public class Main {
                 "             " + SOMBRA + "\\\\X" + CINZA_OSSO + "##" + BRANCO + "U  U  U  U  U  U" + CINZA_OSSO + "##" + SOMBRA + "X//" + RESET,
                 "              " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▀▀ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀" + CINZA_OSSO + "#" + SOMBRA + "X//        "     + VERMELHO_FORTE + NEGRITO + "[  V O C Ê   M O R R E U  ]" + RESET,
                 "               " + SOMBRA + "\\\\X" + CINZA_OSSO + "##/            \\##" + SOMBRA + "X//" + RESET,
-                "                " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET,
+                "          2      " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET,
                 "                 " + SOMBRA + "\\\\X" + CINZA_OSSO + "|              |" + SOMBRA + "X//" + RESET,
                 "                  " + SOMBRA + "\\\\X" + CINZA_OSSO + "|            |" + SOMBRA + "X//" + RESET,
                 "                   " + SOMBRA + "\\\\X" + CINZA_OSSO + "\\          /" + SOMBRA + "X//" + RESET,

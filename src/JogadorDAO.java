@@ -6,7 +6,6 @@ public class JogadorDAO {
 
     private boolean modoOffline = false;
 
-    // 1. Buscar todas as gangues (tenta MySQL; se falhar, ativa modo offline)
     public List<Gangue> listarGangues() throws SQLException {
         List<Gangue> lista = new ArrayList<>();
         String sql = "SELECT * FROM gangue";
@@ -32,7 +31,6 @@ public class JogadorDAO {
         return lista;
     }
 
-    // 2. Buscar todos os territórios (já ligando com a gangue dominante)
     public List<Territorio> listarTerritorios(List<Gangue> gangues) throws SQLException {
         List<Territorio> lista = new ArrayList<>();
         if (modoOffline) {
@@ -68,7 +66,6 @@ public class JogadorDAO {
         return lista;
     }
 
-    // 3. Buscar todos os inimigos do banco
     public List<Inimigo> listarInimigos() throws SQLException {
         List<Inimigo> lista = new ArrayList<>();
         if (modoOffline) {
@@ -95,21 +92,21 @@ public class JogadorDAO {
         return lista;
     }
 
-    // 4. Salvar um novo jogador no banco e retornar o ID gerado
     public int salvarNovoJogador(Jogador j) throws SQLException {
         if (modoOffline) {
             return 999;
         }
-        String sql = "INSERT INTO jogador (nome, vida_atual, vida_maxima, dinheiro, nivel_respeito, turnos_dobro_dano, gangue_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO jogador (nome, vida_atual, vida_maxima, dinheiro, dinheiro_sujo, nivel_respeito, turnos_dobro_dano, gangue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConexaoDB.conectar();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, j.getNome());
             stmt.setInt(2, j.getVidaAtual());
             stmt.setInt(3, j.getVidaMaxima());
             stmt.setDouble(4, j.getDinheiro());
-            stmt.setInt(5, j.getNivelRespeito());
-            stmt.setInt(6, 0);
-            stmt.setInt(7, j.getGangue().getIdGangue());
+            stmt.setDouble(5, j.getDinheiroSujo());
+            stmt.setInt(6, j.getNivelRespeito());
+            stmt.setInt(7, 0);
+            stmt.setInt(8, j.getGangue().getIdGangue());
             stmt.executeUpdate();
 
             try (ResultSet rs = stmt.getGeneratedKeys()) {
@@ -121,22 +118,21 @@ public class JogadorDAO {
         return -1;
     }
 
-    // 5. Atualizar progresso do jogador (vida, vida máxima, dinheiro, respeito)
     public void atualizarJogador(int idJogador, Jogador j) throws SQLException {
         if (modoOffline) return;
-        String sql = "UPDATE jogador SET vida_atual = ?, vida_maxima = ?, dinheiro = ?, nivel_respeito = ? WHERE id = ?";
+        String sql = "UPDATE jogador SET vida_atual = ?, vida_maxima = ?, dinheiro = ?, dinheiro_sujo = ?, nivel_respeito = ? WHERE id = ?";
         try (Connection conn = ConexaoDB.conectar();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, j.getVidaAtual());
             stmt.setInt(2, j.getVidaMaxima());
             stmt.setDouble(3, j.getDinheiro());
-            stmt.setInt(4, j.getNivelRespeito());
-            stmt.setInt(5, idJogador);
+            stmt.setDouble(4, j.getDinheiroSujo());
+            stmt.setInt(5, j.getNivelRespeito());
+            stmt.setInt(6, idJogador);
             stmt.executeUpdate();
         }
     }
 
-    // 6. Atualizar o dono de um território quando for conquistado
     public void atualizarDonoTerritorio(int idTerritorio, int novaGangueId) throws SQLException {
         if (modoOffline) return;
         String sql = "UPDATE territorio SET gangue_dominante_id = ? WHERE id_territorio = ?";
@@ -148,7 +144,6 @@ public class JogadorDAO {
         }
     }
 
-    // 7. Salvar item coletado na mochila do jogador no banco
     public void adicionarItemInventario(int idJogador, int idItem) throws SQLException {
         if (modoOffline) return;
         String sql = "INSERT INTO inventario_jogador (jogador_id, item_id) VALUES (?, ?)";
@@ -160,7 +155,6 @@ public class JogadorDAO {
         }
     }
 
-    // 8. Listar todos os jogadores salvos no banco (para tela de Carregar Save)
     public List<Jogador> listarJogadoresSalvos(List<Gangue> gangues) throws SQLException {
         List<Jogador> salvos = new ArrayList<>();
         if (modoOffline) return salvos;
@@ -176,7 +170,7 @@ public class JogadorDAO {
                         .findFirst()
                         .orElse(gangues.get(0));
 
-                salvos.add(new Jogador(
+                Jogador j = new Jogador(
                         rs.getInt("id"),
                         rs.getString("nome"),
                         rs.getInt("vida_atual"),
@@ -184,13 +178,14 @@ public class JogadorDAO {
                         rs.getDouble("dinheiro"),
                         rs.getInt("nivel_respeito"),
                         gangueJogador
-                ));
+                );
+                j.setDinheiroSujo(rs.getDouble("dinheiro_sujo"));
+                salvos.add(j);
             }
         }
         return salvos;
     }
 
-    // 9. Carregar os itens salvos na mochila do jogador
     public void carregarInventarioJogador(int idJogador, Jogador jogador) throws SQLException {
         if (modoOffline) return;
 
@@ -215,7 +210,6 @@ public class JogadorDAO {
         }
     }
 
-    // 10. DELETE do CRUD: Excluir um save e seu inventário do banco
     public void deletarSaveJogador(int idJogador) throws SQLException {
         if (modoOffline) return;
 
@@ -234,7 +228,6 @@ public class JogadorDAO {
         }
     }
 
-    // 11. Ranking dos Chefões de Albuquerque (JOIN + ORDER BY)
     public List<String> listarRankingChefes() throws SQLException {
         List<String> ranking = new ArrayList<>();
         if (modoOffline) return ranking;
