@@ -1,5 +1,5 @@
 
-( # Registro de Uso de IA (IA_LOG) - Anderson ) <----------
+( # Registro de Uso de IA (IA_LOG) - Anderson ) <-----------------               -
 
 ## Entrada 1 - 24/11/2026 (Planejamento Inicial)
 * **Integrante:** Anderson (Banco de Dados)
@@ -9,7 +9,7 @@
 
 
 
-( ## Registro de Uso de IA - Anderson ) <----------
+( ## Registro de Uso de IA - Anderson ) <-----------------               -
 
 ### 1. Estruturação Base das Classes Java (POO)
 * **Por que utilizei:** Para acelerar a criação da estrutura inicial do RPG (herança, encapsulamento e relacionamento entre as classes `Personagem`, `Jogador`, `Inimigo`, `Gangue`, `Territorio`, `Item` e o fluxo principal na `Main`), garantindo uma base sólida de Programação Orientada a Objetos para depois adaptar às regras específicas do nosso tema.
@@ -20,7 +20,7 @@
 
 
 
-( ## Etapa: Persistência de Dados com MySQL, Padrão DAO e Versionamento (Git/GitHub) - Anderson ) <----------
+( ## Etapa: Persistência de Dados com MySQL, Padrão DAO e Versionamento (Git/GitHub) - Anderson ) <-----------------               -
 
 ### Objetivo do Uso da IA
 Auxiliar na transição do jogo `rpg-os-salamancas` de armazenamento temporário em memória (`ArrayList`) para persistência real em banco de dados relacional (MySQL) via JDBC, além de orientar o fluxo de versionamento (Commit e Push) no IntelliJ IDEA para o GitHub.
@@ -34,7 +34,7 @@ Auxiliar na transição do jogo `rpg-os-salamancas` de armazenamento temporário
 
   
 
-( ## Registro de Uso de IA - Anderson ) <----------
+( ## Registro de Uso de IA - Anderson ) <-----------------               -
 
 ### 1. Refinamento Visual da Interface de Terminal (CLI/ANSI)
 * **Por que utilizei:** Para modernizar a identidade visual do RPG na classe `Main`, substituindo as cores antigas por um degradê em azul e roxo escuro no banner principal e menus, além de corrigir o desalinhamento das bordas causado pela diferença de largura dos emojis no console através de cálculo de *code points* com `Math.floor` no método `linhaCaixa`.
