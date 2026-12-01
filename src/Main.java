@@ -33,16 +33,11 @@ public class Main {
             List<Territorio> territorios = dao.listarTerritorios(gangues);
             List<Inimigo> inimigos = dao.listarInimigos();
 
-            imprimirBanner();
-
             Jogador jogador = null;
             boolean iniciarNovoJogo = true;
 
-            System.out.println("\n" + DOURADO + "╔════════════════════════════════ MENU PRINCIPAL ════════════════════════════════╗" + RESET);
-            linhaCaixa(DOURADO, "  " + CIANO + "[1]" + RESET + " 🆕 Novo Jogo", 79);
-            linhaCaixa(DOURADO, "  " + CIANO + "[2]" + RESET + " 📂 Carregar / Gerenciar Saves", 80);
-            System.out.println(DOURADO + "╚════════════════════════════════════════════════════════════════════════════════╝" + RESET);
-            int modoInicio = lerOpcao(scanner, DOURADO + NEGRITO + "  ➤ Opção: " + RESET, 1, 2);
+            imprimirTelaInicial();
+            int modoInicio = lerOpcao(scanner, "", 1, 2);
             scanner.nextLine();
 
             if (modoInicio == 2) {
@@ -815,39 +810,103 @@ public class Main {
         System.out.println(" ✔" + RESET);
     }
 
-    private static void imprimirBanner() {
-        String[] linhas = {
-                "╔═══════════════════════════════════════════════════════════════════════════════════════════════════════════╗",
-                "║  ██████╗ ███████╗   ███████╗ █████╗ ██╗      █████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗ █████╗ ███████╗ ║",
-                "║ ██╔═══██╗██╔════╝   ██╔════╝██╔══██╗██║     ██╔══██╗████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔══██╗██╔════╝ ║",
-                "║ ██║   ██║███████╗   ███████╗███████║██║     ███████║██╔████╔██║███████║██╔██╗ ██║██║     ███████║███████╗ ║",
-                "║ ██║   ██║╚════██║   ╚════██║██╔══██║██║     ██╔══██║██║╚██╔╝██║██╔══██║██║╚██╗██║██║     ██╔══██║╚════██║ ║",
-                "║ ╚██████╔╝███████║   ███████║██║  ██║███████╗██║  ██║██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╗██║  ██║███████║ ║",
-                "║  ╚═════╝ ╚══════╝   ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚═╝  ╚═╝╚══════╝ ║",
-                "╠═══════════════════════════════════════════════════════════════════════════════════════════════════════════╣",
-                "║          [35 Br]   GUERRA DE TERRITÓRIOS: ALBUQUERQUE   [56 Ba]   •   99.1% DE PUREZA                     ║",
-                "╚═══════════════════════════════════════════════════════════════════════════════════════════════════════════╝"
+    private static void imprimirTelaInicial() {
+        String CINZA_OSSO = "\u001B[38;2;175;175;180m";
+        String SOMBRA     = "\u001B[38;2;95;95;105m";
+        String BRANCO     = "\u001B[97m";
+        String FUMACA     = "\u001B[38;2;0;220;255m";
+        String TRAILER    = "\u001B[38;2;235;200;130m";
+        String FAIXA      = "\u001B[38;2;200;110;40m";
+        String VERDE      = "\u001B[38;2;0;230;130m";
+        String CINZA      = "\u001B[90m";
+        String DOURADO    = "\u001B[38;2;255;215;0m";
+
+        String[] caveira = {
+                "              " + SOMBRA + "..:::////XXXXXXXX\\\\\\\\\\\\:::.." + RESET + "              ",
+                "          " + SOMBRA + ".::///XXX" + CINZA_OSSO + "################" + SOMBRA + "XXX\\\\\\::." + RESET + "          ",
+                "        " + SOMBRA + ".://XX" + CINZA_OSSO + "####////\\\\\\\\////\\\\\\\\####" + SOMBRA + "XX\\\\:." + RESET + "        ",
+                "      " + SOMBRA + ".://X" + CINZA_OSSO + "###///XXXX\\\\\\\\////XXXX\\\\\\###" + SOMBRA + "X\\\\:." + RESET + "      ",
+                "     " + SOMBRA + ".//X" + CINZA_OSSO + "###//XX" + SOMBRA + "::::::::::::::" + CINZA_OSSO + "XX\\\\###" + SOMBRA + "X\\\\." + RESET + "     ",
+                "    " + SOMBRA + ".//X" + CINZA_OSSO + "##//XX" + SOMBRA + "::" + CINZA_OSSO + "####\\\\//####" + SOMBRA + "::" + CINZA_OSSO + "XX\\\\##" + SOMBRA + "X\\\\." + RESET + "    ",
+                "    " + SOMBRA + "//X" + CINZA_OSSO + "##//XX" + SOMBRA + ":" + CINZA_OSSO + "###/        \\###" + SOMBRA + ":" + CINZA_OSSO + "XX\\\\##" + SOMBRA + "X\\\\" + RESET + "    ",
+                "   " + SOMBRA + "//X" + CINZA_OSSO + "##/        \\##/          \\##/\\##" + SOMBRA + "X\\\\" + RESET + "   ",
+                "   " + SOMBRA + "//X" + CINZA_OSSO + "#|          |#/            \\#|\\##" + SOMBRA + "X\\\\" + RESET + "   ",
+                "   " + SOMBRA + "//X" + CINZA_OSSO + "#|          |#\\            /#|/##" + SOMBRA + "X\\\\" + RESET + "   ",
+                "   " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\        /##\\          /##//##" + SOMBRA + "X//" + RESET + "   ",
+                "    " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX/###/  /\\  \\###\\XX//##" + SOMBRA + "X//" + RESET + "    ",
+                "     " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX##/  /  \\  \\##XX//##" + SOMBRA + "X//" + RESET + "     ",
+                "      " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XX#|  /    \\  |#XX//##" + SOMBRA + "X//" + RESET + "      ",
+                "       " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\X#|_/      \\_|#X//##" + SOMBRA + "X//" + RESET + "       ",
+                "        " + SOMBRA + "\\\\X" + CINZA_OSSO + "##\\\\XXXXXXXXXXXXXXXX//##" + SOMBRA + "X//" + RESET + "        ",
+                "         " + SOMBRA + "\\\\X" + CINZA_OSSO + "##" + BRANCO + "U  U  U  U  U  U" + CINZA_OSSO + "##" + SOMBRA + "X//" + RESET + "         ",
+                "          " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▀▀ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀" + CINZA_OSSO + "#" + SOMBRA + "X//" + RESET + "          ",
+                "           " + SOMBRA + "\\\\X" + CINZA_OSSO + "##/            \\##" + SOMBRA + "X//" + RESET + "           ",
+                "            " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET + "            ",
+                "             " + SOMBRA + "\\\\X" + CINZA_OSSO + "|              |" + SOMBRA + "X//" + RESET + "             ",
+                "              " + SOMBRA + "\\\\X" + CINZA_OSSO + "|            |" + SOMBRA + "X//" + RESET + "              ",
+                "               " + SOMBRA + "\\\\X" + CINZA_OSSO + "\\          /" + SOMBRA + "X//" + RESET + "               ",
+                "                " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▄▄ ▄▄ ▄▄ ▄▄" + CINZA_OSSO + "#" + SOMBRA + "X//" + RESET + "                ",
+                "                 " + SOMBRA + "\\\\X" + CINZA_OSSO + "##########" + SOMBRA + "X//" + RESET + "                 ",
+                "                  " + SOMBRA + "'::\\\\XXXXXX//::'" + RESET + "                  "
         };
 
+        // Bordas esquerda e direita calibradas para formar um retângulo perfeitamente reto
+        String[] banner = {
+                "     ╔═══════════════════════════════════════════════════════════════════════════════════════════════════════════╗",
+                "      ║  ██████╗ ███████╗   ███████╗ █████╗ ██╗      █████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗ █████╗ ███████╗   ║",
+                "       ║ ██╔═══██╗██╔════╝   ██╔════╝██╔══██╗██║     ██╔══██╗████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔══██╗██╔════╝   ║",
+                "        ║ ██║   ██║███████╗   ███████╗███████║██║     ███████║██╔████╔██║███████║██╔██╗ ██║██║     ███████║███████╗    ║",
+                "        ║ ██║   ██║╚════██║   ╚════██║██╔══██║██║     ██╔══██║██║╚██╔╝██║██╔══██║██║╚██╗██║██║     ██╔══██║╚════██║    ║",
+                "        ║ ╚██████╔╝███████║   ███████║██║  ██║███████╗██║  ██║██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╗██║  ██║███████║     ║",
+                "       ║  ╚═════╝ ╚══════╝   ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚═╝  ╚═╝╚══════╝      ║",
+                "       ╠═══════════════════════════════════════════════════════════════════════════════════════════════════════════╣",
+                "       ║          [35 Br]   GUERRA DE TERRITÓRIOS: ALBUQUERQUE   [56 Ba]   •   99.1% DE PUREZA                         ║",
+                "     ╚═══════════════════════════════════════════════════════════════════════════════════════════════════════════╝"
+        };
+
+        // Degradê monocromático: preto/chumbo escuro -> cinza -> branco
         String[] degrade = {
-                "\u001B[38;2;205;55;10m",
-                "\u001B[38;2;220;70;10m",
-                "\u001B[38;2;235;90;5m",
-                "\u001B[38;2;250;115;0m",
-                "\u001B[38;2;255;140;0m",
-                "\u001B[38;2;255;165;10m",
-                "\u001B[38;2;255;190;20m",
-                "\u001B[38;2;255;210;30m",
-                "\u001B[38;2;255;225;45m",
-                "\u001B[38;2;255;235;60m",
-                "\u001B[38;2;255;245;75m",
-                "\u001B[38;2;255;250;95m"
+                "\u001B[38;2;45;45;50m",
+                "\u001B[38;2;70;70;75m",
+                "\u001B[38;2;95;95;102m",
+                "\u001B[38;2;125;125;132m",
+                "\u001B[38;2;155;155;162m",
+                "\u001B[38;2;185;185;192m",
+                "\u001B[38;2;210;210;215m",
+                "\u001B[38;2;230;230;235m",
+                "\u001B[38;2;245;245;248m",
+                "\u001B[38;2;255;255;255m"
         };
 
-        System.out.println(NEGRITO);
-        for (int i = 0; i < linhas.length; i++) {
-            System.out.println(degrade[i] + linhas[i] + RESET);
+        // Caminhãozinho compacto
+        String[] trailer = {
+                FUMACA  + "                   (  ) ( )" + RESET,
+                TRAILER + "      .-----------'" + CINZA + "|__|" + TRAILER + "'-----------." + RESET,
+                TRAILER + "     /  _______________________   \\" + RESET,
+                TRAILER + "    |  | " + VERDE + NEGRITO + "[1] NOVO JOGO" + RESET + TRAILER + "         |   \\___" + RESET,
+                TRAILER + "    |  | " + VERDE + NEGRITO + "[2] CARREGAR / SAVES" + RESET + TRAILER + "  |   |" + FUMACA + "[]" + TRAILER + "\\" + RESET,
+                FAIXA   + "    |==|=======================|======|" + RESET,
+                CINZA   + "    '-----( O )-------------( O )-----'" + RESET
+        };
+
+        System.out.println();
+        for (int i = 0; i < caveira.length; i++) {
+            String direita = "";
+
+            if (i >= 1 && i <= 10) {
+                int idxBanner = i - 1;
+                direita = NEGRITO + degrade[idxBanner] + banner[idxBanner] + RESET;
+            }
+            else if (i >= 14 && i <= 20) {
+                int idxTrailer = i - 14;
+                direita = "                           " + trailer[idxTrailer];
+            }
+
+            System.out.println(caveira[i] + direita);
         }
+
+        System.out.println("                                                                      " + DOURADO + NEGRITO + "+------------------------------------------------+" + RESET);
+        System.out.print("                                                                      " + DOURADO + NEGRITO + "|  ➤ ESCOLHA UMA OPÇÃO [1 ou 2]: " + RESET);
     }
 
     private static void arteConfronto() {
@@ -943,7 +1002,7 @@ public class Main {
                 "             " + SOMBRA + "\\\\X" + CINZA_OSSO + "##" + BRANCO + "U  U  U  U  U  U" + CINZA_OSSO + "##" + SOMBRA + "X//" + RESET,
                 "              " + SOMBRA + "\\\\X" + CINZA_OSSO + "#" + BRANCO + "▀▀ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀" + CINZA_OSSO + "#" + SOMBRA + "X//        "     + VERMELHO_FORTE + NEGRITO + "[  V O C Ê   M O R R E U  ]" + RESET,
                 "               " + SOMBRA + "\\\\X" + CINZA_OSSO + "##/            \\##" + SOMBRA + "X//" + RESET,
-                "          2      " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET,
+                "                 " + SOMBRA + "\\\\X" + CINZA_OSSO + "#|              |#" + SOMBRA + "X//" + RESET,
                 "                 " + SOMBRA + "\\\\X" + CINZA_OSSO + "|              |" + SOMBRA + "X//" + RESET,
                 "                  " + SOMBRA + "\\\\X" + CINZA_OSSO + "|            |" + SOMBRA + "X//" + RESET,
                 "                   " + SOMBRA + "\\\\X" + CINZA_OSSO + "\\          /" + SOMBRA + "X//" + RESET,
