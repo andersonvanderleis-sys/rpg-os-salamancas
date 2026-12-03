@@ -1,102 +1,85 @@
-DROP DATABASE IF EXISTS rpg_salamancas;
-CREATE DATABASE rpg_salamancas;
-USE rpg_salamancas;
+CREATE DATABASE IF NOT EXISTS cartel_albuquerque;
+USE cartel_albuquerque;
 
+-- 1. Tabela de Gangues
 CREATE TABLE gangue (
-    id_gangue INT PRIMARY KEY,
+    id_gangue INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
     bonus_ataque INT NOT NULL,
-    dinheiro_inicial DECIMAL(10, 2) NOT NULL
+    dinheiro_inicial DOUBLE NOT NULL
 );
 
+-- 2. Tabela de Territórios
 CREATE TABLE territorio (
-    id_territorio INT PRIMARY KEY,
+    id_territorio INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
     nivel_dificuldade INT NOT NULL,
-    recompensa_dinheiro DECIMAL(10, 2) NOT NULL,
+    recompensa_dinheiro DOUBLE NOT NULL,
     gangue_dominante_id INT,
     FOREIGN KEY (gangue_dominante_id) REFERENCES gangue(id_gangue)
 );
 
+-- 3. Tabela de Inimigos (Chefes de Território)
 CREATE TABLE inimigo (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
     vida_atual INT NOT NULL,
-    vida_maxima INT NOT NULL,
     dano INT NOT NULL,
-    id_territorio INT,
+    id_territorio INT NOT NULL,
     FOREIGN KEY (id_territorio) REFERENCES territorio(id_territorio)
 );
 
+-- 4. Tabela de Itens
 CREATE TABLE item (
-    id_item INT PRIMARY KEY,
+    id_item INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
     tipo VARCHAR(50) NOT NULL,
     valor_efeito INT NOT NULL,
     duracao_turnos INT NOT NULL
 );
 
+-- 5. Tabela de Jogadores (Saves)
 CREATE TABLE jogador (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
     vida_atual INT NOT NULL,
     vida_maxima INT NOT NULL,
-    dinheiro DECIMAL(10, 2) NOT NULL,
-    dinheiro_sujo DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    nivel_respeito INT NOT NULL,
+    dinheiro DOUBLE NOT NULL,
+    dinheiro_sujo DOUBLE NOT NULL DEFAULT 0,
+    nivel_respeito INT NOT NULL DEFAULT 0,
     turnos_dobro_dano INT NOT NULL DEFAULT 0,
-    gangue_id INT,
+    gangue_id INT NOT NULL,
     FOREIGN KEY (gangue_id) REFERENCES gangue(id_gangue)
 );
 
+-- 6. Tabela de Inventário do Jogador
 CREATE TABLE inventario_jogador (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     jogador_id INT NOT NULL,
     item_id INT NOT NULL,
     FOREIGN KEY (jogador_id) REFERENCES jogador(id),
     FOREIGN KEY (item_id) REFERENCES item(id_item)
 );
 
--- 5 Gangues principais
+-- ================= DADOS INICIAIS =================
+
 INSERT INTO gangue (id_gangue, nome, bonus_ataque, dinheiro_inicial) VALUES
-(1, 'Cartel Salamanca', 15, 250.00),
-(2, 'Los Pollos Hermanos (Gus)', 12, 450.00),
-(3, 'Império Heisenberg', 13, 350.00),
-(4, 'Gangue do Tio Jack', 16, 200.00),
-(5, 'Madrigal Electromotive', 11, 500.00);
+(1, 'Cartel Salamanca', 10, 500.00),
+(2, 'Los Pollos Hermanos', 5, 1000.00),
+(3, 'Gangue de Albuquerque', 7, 700.00);
 
--- Recompensas restauradas (de $720 até $6.600)
 INSERT INTO territorio (id_territorio, nome, nivel_dificuldade, recompensa_dinheiro, gangue_dominante_id) VALUES
-(1, 'Deserto de Tohajiilee', 1, 600.00, 3),
-(2, 'Restaurante Los Pollos Hermanos', 2, 1000.00, 2),
-(3, 'Superlaboratório Subterrâneo', 3, 1500.00, 2),
-(4, 'Lava-Jato A1A', 2, 2000.00, 3),
-(5, 'Escritório do Saul Goodman', 3, 2800.00, 5),
-(6, 'Complexo da Gangue do Jack', 4, 4000.00, 4),
-(7, 'Mansão Don Eladio (México)', 5, 5800.00, 1);
+(1, 'Deserto de Tohajiilee', 1, 300.00, 1),
+(2, 'Restaurante Los Pollos Hermanos', 2, 600.00, 2),
+(3, 'Superlaboratório Subterrâneo', 3, 1200.00, 3);
 
-
-INSERT INTO inimigo (id, nome, vida_atual, vida_maxima, dano, id_territorio) VALUES
-(1, 'Krazy-8 & Emilio', 75, 75, 10, 1),
-(2, 'Tyrus Kitt', 95, 95, 12, 2),
-(3, 'Victor (Capanga do Gus)', 105, 105, 13, 3),
-(4, 'Skyler & Kuby (Segurança)', 110, 110, 14, 4),
-(5, 'Huell Babineaux', 130, 130, 16, 5),
-(6, 'Tio Jack Welker', 150, 150, 20, 6),
-(7, 'Don Eladio Vuente', 180, 180, 24, 7);
+INSERT INTO inimigo (id, nome, vida_atual, dano, id_territorio) VALUES
+(1, 'Tuco Salamanca', 70, 12, 1),
+(2, 'Mike Ehrmantraut', 100, 18, 2),
+(3, 'Gus Fring', 130, 22, 3);
 
 INSERT INTO item (id_item, nome, tipo, valor_efeito, duracao_turnos) VALUES
 (1, 'Balde do Los Pollos Hermanos', 'CURA', 40, 0),
 (2, 'Chá de Camomila da Lydia', 'CURA', 25, 0),
 (3, 'Cristal Azul (Metanfetamina)', 'BUFF_DANO', 2, 2),
 (4, 'Cantil do Deserto', 'CURA', 30, 0);
-
-CREATE TABLE IF NOT EXISTS territorio_jogador (
-    jogador_id INT NOT NULL,
-    territorio_id INT NOT NULL,
-    gangue_dominante_id INT NOT NULL,
-    PRIMARY KEY (jogador_id, territorio_id),
-    FOREIGN KEY (jogador_id) REFERENCES jogador(id) ON DELETE CASCADE,
-    FOREIGN KEY (territorio_id) REFERENCES territorio(id_territorio),
-    FOREIGN KEY (gangue_dominante_id) REFERENCES gangue(id_gangue)
-);
