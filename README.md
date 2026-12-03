@@ -6,9 +6,9 @@ Jogo de RPG de texto desenvolvido em **Java** com persistência de dados em **My
 
 ## Integrantes do Grupo
 
-* **Anderson Vanderlei** (`@andersonvanderleis-sys`): (Banco de Dados MySQL, Programação Java / POO, Integração JDBC e Versionamento Git)
-* **Antônio Brasil** (`@antoniobrasil-arte`): (Idealização do tema, papel inicial: Java/Programação e documentação)
-* **Dário Moreira** (`@dariomoreira-png`): (Idealização do tema, papel inicial: Git e documentação)
+* **Anderson Vanderlei** (`@andersonvanderleis-sys`): (Banco de Dados MySQL, Programação Java / POO, Integração JDBC e Versionamento Git,apel inicial: Git e documentação,papel inicial: Java/Programação e documentação)
+* **Antônio Brasil** (`@antoniobrasil-arte`): (Idealização do tema.)
+* **Dário Moreira** (`@dariomoreira-png`): (Idealização do tema.)
 
 ---
 
