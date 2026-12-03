@@ -1,3 +1,5 @@
+O (dario e antonio) não fizerem porra nenhuma.
+
 # RPG: Os Salamancas (Guerra de Territórios)
 
 Jogo de RPG de texto desenvolvido em **Java** com persistência de dados em **MySQL (JDBC)**, inspirado no universo de *Breaking Bad* e *Better Call Saul*. O jogador escolhe uma facção, gerencia dinheiro e respeito, utiliza itens de cura ou aumento de dano e batalha para dominar territórios.
